@@ -27,6 +27,7 @@ import (
 
 type DopplerClient struct {
 	getSecret     func(request client.SecretRequest) (*client.SecretResponse, error)
+	getSecrets    func(request client.SecretsRequest) (*client.SecretsResponse, error)
 	updateSecrets func(request client.UpdateSecretsRequest) error
 }
 
@@ -42,8 +43,10 @@ func (dc *DopplerClient) GetSecret(request client.SecretRequest) (*client.Secret
 	return dc.getSecret(request)
 }
 
-func (dc *DopplerClient) GetSecrets(_ client.SecretsRequest) (*client.SecretsResponse, error) {
-	// Not implemented
+func (dc *DopplerClient) GetSecrets(request client.SecretsRequest) (*client.SecretsResponse, error) {
+	if dc.getSecrets != nil {
+		return dc.getSecrets(request)
+	}
 	return &client.SecretsResponse{}, nil
 }
 
@@ -54,6 +57,17 @@ func (dc *DopplerClient) UpdateSecrets(request client.UpdateSecretsRequest) erro
 func (dc *DopplerClient) WithValue(request client.SecretRequest, response *client.SecretResponse, err error) {
 	if dc != nil {
 		dc.getSecret = func(requestIn client.SecretRequest) (*client.SecretResponse, error) {
+			if !cmp.Equal(requestIn, request) {
+				return nil, errors.New("unexpected test argument")
+			}
+			return response, err
+		}
+	}
+}
+
+func (dc *DopplerClient) WithSecretsValue(request client.SecretsRequest, response *client.SecretsResponse, err error) {
+	if dc != nil {
+		dc.getSecrets = func(requestIn client.SecretsRequest) (*client.SecretsResponse, error) {
 			if !cmp.Equal(requestIn, request) {
 				return nil, errors.New("unexpected test argument")
 			}

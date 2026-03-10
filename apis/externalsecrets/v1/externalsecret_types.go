@@ -292,6 +292,16 @@ type ExternalSecretDataRemoteRef struct {
 	// Used to define a decoding Strategy
 	// +kubebuilder:default="None"
 	DecodingStrategy ExternalSecretDecodingStrategy `json:"decodingStrategy,omitempty"`
+
+	// +optional
+	// Doppler project override. If specified, overrides the project set in the SecretStore.
+	// Only used by the Doppler provider.
+	Project string `json:"project,omitempty"`
+
+	// +optional
+	// Doppler config override. If specified, overrides the config set in the SecretStore.
+	// Only used by the Doppler provider.
+	Config string `json:"config,omitempty"`
 }
 
 // ExternalSecretMetadataPolicy defines policies for fetching metadata from provider secrets.
@@ -477,6 +487,16 @@ type ExternalSecretFind struct {
 	// Used to define a decoding Strategy
 	// +kubebuilder:default="None"
 	DecodingStrategy ExternalSecretDecodingStrategy `json:"decodingStrategy,omitempty"`
+
+	// +optional
+	// Doppler project override. If specified, overrides the project set in the SecretStore.
+	// Only used by the Doppler provider.
+	Project string `json:"project,omitempty"`
+
+	// +optional
+	// Doppler config override. If specified, overrides the config set in the SecretStore.
+	// Only used by the Doppler provider.
+	Config string `json:"config,omitempty"`
 }
 
 // FindName defines criteria for finding secrets by name patterns.

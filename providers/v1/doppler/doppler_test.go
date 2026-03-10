@@ -429,6 +429,282 @@ type ValidateStoreTestCase struct {
 	err   error
 }
 
+func TestGetProjectConfig(t *testing.T) {
+	tests := []struct {
+		name           string
+		clientProject  string
+		clientConfig   string
+		refProject     string
+		refConfig      string
+		expectedProject string
+		expectedConfig  string
+	}{
+		{
+			name:            "use ref project/config when provided",
+			clientProject:   "default-project",
+			clientConfig:    "default-config",
+			refProject:      "override-project",
+			refConfig:       "override-config",
+			expectedProject: "override-project",
+			expectedConfig:  "override-config",
+		},
+		{
+			name:            "fallback to client project/config when ref not provided",
+			clientProject:   "default-project",
+			clientConfig:    "default-config",
+			refProject:      "",
+			refConfig:       "",
+			expectedProject: "default-project",
+			expectedConfig:  "default-config",
+		},
+		{
+			name:            "use ref project, fallback to client config",
+			clientProject:   "default-project",
+			clientConfig:    "default-config",
+			refProject:      "override-project",
+			refConfig:       "",
+			expectedProject: "override-project",
+			expectedConfig:  "default-config",
+		},
+		{
+			name:            "use ref config, fallback to client project",
+			clientProject:   "default-project",
+			clientConfig:    "default-config",
+			refProject:      "",
+			refConfig:       "override-config",
+			expectedProject: "default-project",
+			expectedConfig:  "override-config",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := &Client{
+				project: tt.clientProject,
+				config:  tt.clientConfig,
+			}
+			project, config := c.getProjectConfig(tt.refProject, tt.refConfig)
+			if project != tt.expectedProject {
+				t.Errorf("expected project %q, got %q", tt.expectedProject, project)
+			}
+			if config != tt.expectedConfig {
+				t.Errorf("expected config %q, got %q", tt.expectedConfig, config)
+			}
+		})
+	}
+}
+
+func TestGetSecretWithProjectConfigOverride(t *testing.T) {
+	overrideProject := "override-project"
+	overrideConfig := "override-config"
+	defaultProject := "default-project"
+	defaultConfig := "default-config"
+
+	tests := []struct {
+		name           string
+		clientProject  string
+		clientConfig   string
+		refProject     string
+		refConfig      string
+		expectedProject string
+		expectedConfig  string
+	}{
+		{
+			name:            "use override from RemoteRef",
+			clientProject:   defaultProject,
+			clientConfig:    defaultConfig,
+			refProject:      overrideProject,
+			refConfig:       overrideConfig,
+			expectedProject: overrideProject,
+			expectedConfig:  overrideConfig,
+		},
+		{
+			name:            "fallback to client values",
+			clientProject:   defaultProject,
+			clientConfig:    defaultConfig,
+			refProject:      "",
+			refConfig:       "",
+			expectedProject: defaultProject,
+			expectedConfig:  defaultConfig,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fakeClient := &fake.DopplerClient{}
+			request := client.SecretRequest{
+				Name:    validSecretName,
+				Project: tt.expectedProject,
+				Config:  tt.expectedConfig,
+			}
+			response := makeValidAPIOutput()
+			fakeClient.WithValue(request, response, nil)
+
+			c := &Client{
+				doppler: fakeClient,
+				project: tt.clientProject,
+				config:  tt.clientConfig,
+			}
+
+			ref := esv1.ExternalSecretDataRemoteRef{
+				Key:     validSecretName,
+				Project: tt.refProject,
+				Config:  tt.refConfig,
+			}
+
+			_, err := c.GetSecret(context.Background(), ref)
+			if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+			// The fake client validates the request matches using cmp.Equal
+			// If project/config don't match, it would return an error
+		})
+	}
+}
+
+func TestGetSecretMapWithProjectConfigOverride(t *testing.T) {
+	overrideProject := "override-project"
+	overrideConfig := "override-config"
+	defaultProject := "default-project"
+	defaultConfig := "default-config"
+
+	tests := []struct {
+		name           string
+		clientProject  string
+		clientConfig   string
+		refProject     string
+		refConfig      string
+		expectedProject string
+		expectedConfig  string
+	}{
+		{
+			name:            "use override from RemoteRef",
+			clientProject:   defaultProject,
+			clientConfig:    defaultConfig,
+			refProject:      overrideProject,
+			refConfig:       overrideConfig,
+			expectedProject: overrideProject,
+			expectedConfig:  overrideConfig,
+		},
+		{
+			name:            "fallback to client values",
+			clientProject:   defaultProject,
+			clientConfig:    defaultConfig,
+			refProject:      "",
+			refConfig:       "",
+			expectedProject: defaultProject,
+			expectedConfig:  defaultConfig,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fakeClient := &fake.DopplerClient{}
+			request := client.SecretRequest{
+				Name:    validSecretName,
+				Project: tt.expectedProject,
+				Config:  tt.expectedConfig,
+			}
+			response := &client.SecretResponse{
+				Name:  validSecretName,
+				Value: `{"API_KEY":"3a3ea4f5"}`,
+			}
+			fakeClient.WithValue(request, response, nil)
+
+			c := &Client{
+				doppler: fakeClient,
+				project: tt.clientProject,
+				config:  tt.clientConfig,
+			}
+
+			ref := esv1.ExternalSecretDataRemoteRef{
+				Key:     validSecretName,
+				Project: tt.refProject,
+				Config:  tt.refConfig,
+			}
+
+			_, err := c.GetSecretMap(context.Background(), ref)
+			if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+			// The fake client validates the request matches using cmp.Equal
+			// If project/config don't match, it would return an error
+		})
+	}
+}
+
+func TestGetAllSecretsWithProjectConfigOverride(t *testing.T) {
+	overrideProject := "override-project"
+	overrideConfig := "override-config"
+	defaultProject := "default-project"
+	defaultConfig := "default-config"
+
+	tests := []struct {
+		name           string
+		clientProject  string
+		clientConfig   string
+		findProject    string
+		findConfig     string
+		expectedProject string
+		expectedConfig  string
+	}{
+		{
+			name:            "use override from ExternalSecretFind",
+			clientProject:   defaultProject,
+			clientConfig:    defaultConfig,
+			findProject:     overrideProject,
+			findConfig:      overrideConfig,
+			expectedProject: overrideProject,
+			expectedConfig:  overrideConfig,
+		},
+		{
+			name:            "fallback to client values",
+			clientProject:   defaultProject,
+			clientConfig:    defaultConfig,
+			findProject:     "",
+			findConfig:      "",
+			expectedProject: defaultProject,
+			expectedConfig:  defaultConfig,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fakeClient := &fake.DopplerClient{}
+			secretsRequest := client.SecretsRequest{
+				Project:         tt.expectedProject,
+				Config:          tt.expectedConfig,
+				NameTransformer: "",
+				Format:          "",
+			}
+			secretsResponse := &client.SecretsResponse{
+				Secrets: client.Secrets{
+					"API_KEY": "3a3ea4f5",
+				},
+			}
+			fakeClient.WithSecretsValue(secretsRequest, secretsResponse, nil)
+
+			c := &Client{
+				doppler: fakeClient,
+				project: tt.clientProject,
+				config:  tt.clientConfig,
+			}
+
+			find := esv1.ExternalSecretFind{
+				Project: tt.findProject,
+				Config:  tt.findConfig,
+			}
+
+			_, err := c.GetAllSecrets(context.Background(), find)
+			if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+			// The fake client validates the request matches using cmp.Equal
+			// If project/config don't match, it would return an error
+		})
+	}
+}
+
 func TestValidateStore(t *testing.T) {
 	namespace := "ns"
 	secretName := "doppler-token-secret"

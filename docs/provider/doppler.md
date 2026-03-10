@@ -16,7 +16,7 @@ Doppler [Service Tokens](https://docs.doppler.com/docs/service-tokens) are recom
 
 ![Doppler Service Token](../pictures/doppler-service-tokens.png)
 
-> NOTE: Doppler Personal Tokens are also supported but require `project` and `config` to be set on the `SecretStore` or `ClusterSecretStore`.
+> NOTE: Doppler Personal Tokens are also supported. `project` and `config` can be set on the `SecretStore`/`ClusterSecretStore` or specified per `ExternalSecret` via `remoteRef.project` and `remoteRef.config`.
 
 Create the Doppler Token secret by opening the Doppler dashboard and navigating to the desired Project and Config, then create a new Service Token from the **Access** tab:
 
@@ -61,6 +61,119 @@ Then configure the SecretStore:
 {% include 'doppler-oidc-secret-store.yaml' %}
 ```
 
+### Per-ExternalSecret Project/Config Override
+
+When using OIDC authentication or Personal Tokens, you can specify `project` and `config` per `ExternalSecret` instead of at the `SecretStore` level. This allows a single `ClusterSecretStore` to access multiple Doppler projects/configs, reducing the number of stores needed and API calls made.
+
+This is particularly useful when:
+- You have many Doppler projects (e.g., 30+) and want to avoid creating a separate store for each
+- Your OIDC token or Personal Token has access to multiple projects/configs
+- You want to reduce the number of Doppler API calls by reusing a single authenticated connection
+
+**Example: Single ClusterSecretStore with OIDC accessing multiple projects**
+
+```yaml
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: doppler-oidc-store
+spec:
+  provider:
+    doppler:
+      auth:
+        oidcConfig:
+          identity: "00000000-0000-0000-0000-000000000000"
+          serviceAccountRef:
+            name: doppler-oidc-sa
+            namespace: external-secrets
+      # No project/config here - will be specified per ExternalSecret
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: project-a-secrets
+  namespace: production
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler-oidc-store
+  data:
+    - secretKey: API_KEY
+      remoteRef:
+        key: API_KEY
+        project: project-a          # Specified per ExternalSecret
+        config: production          # Specified per ExternalSecret
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: project-b-secrets
+  namespace: staging
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler-oidc-store
+  data:
+    - secretKey: API_KEY
+      remoteRef:
+        key: API_KEY
+        project: project-b          # Different project
+        config: staging              # Different config
+```
+
+**Example: Using with dataFrom.extract**
+
+```yaml
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: project-c-all-secrets
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler-oidc-store
+  dataFrom:
+    - extract:
+        key: "*"                    # Fetch all secrets
+        project: project-c          # Specified per ExternalSecret
+        config: development         # Specified per ExternalSecret
+```
+
+**Example: Using with Personal Token**
+
+```yaml
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: doppler-personal-token-store
+spec:
+  provider:
+    doppler:
+      auth:
+        secretRef:
+          dopplerToken:
+            name: doppler-personal-token
+            namespace: external-secrets
+            key: dopplerToken
+      # No project/config here - will be specified per ExternalSecret
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: project-a-secrets
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler-personal-token-store
+  data:
+    - secretKey: API_KEY
+      remoteRef:
+        key: API_KEY
+        project: project-a          # Works with Personal Token too!
+        config: production
+```
+
+> **Note:** Service Tokens are scoped to a single config, so per-ExternalSecret project/config overrides won't work with Service Tokens. The code will attempt to use the override, but the Doppler API will reject requests to different projects/configs than what the Service Token is scoped to.
 
 ## Use Cases
 

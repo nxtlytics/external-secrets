@@ -180,15 +180,29 @@ func (c *Client) PushSecret(ctx context.Context, secret *corev1.Secret, data esv
 	return nil
 }
 
+// getProjectConfig returns the project and config to use, checking for overrides in the RemoteRef first.
+func (c *Client) getProjectConfig(refProject, refConfig string) (string, string) {
+	project := refProject
+	if project == "" {
+		project = c.project
+	}
+	config := refConfig
+	if config == "" {
+		config = c.config
+	}
+	return project, config
+}
+
 // GetSecret retrieves a secret from Doppler.
 func (c *Client) GetSecret(ctx context.Context, ref esv1.ExternalSecretDataRemoteRef) ([]byte, error) {
 	if err := c.refreshAuthIfNeeded(ctx); err != nil {
 		return nil, err
 	}
+	project, config := c.getProjectConfig(ref.Project, ref.Config)
 	request := dclient.SecretRequest{
 		Name:    ref.Key,
-		Project: c.project,
-		Config:  c.config,
+		Project: project,
+		Config:  config,
 	}
 
 	secret, err := c.doppler.GetSecret(request)
@@ -227,7 +241,8 @@ func (c *Client) GetSecretMap(ctx context.Context, ref esv1.ExternalSecretDataRe
 
 // GetAllSecrets retrieves all secrets from Doppler that match the given criteria.
 func (c *Client) GetAllSecrets(ctx context.Context, ref esv1.ExternalSecretFind) (map[string][]byte, error) {
-	secrets, err := c.secrets(ctx)
+	project, config := c.getProjectConfig(ref.Project, ref.Config)
+	secrets, err := c.secrets(ctx, project, config)
 	selected := map[string][]byte{}
 
 	if err != nil {
@@ -262,13 +277,13 @@ func (c *Client) Close(_ context.Context) error {
 	return nil
 }
 
-func (c *Client) secrets(ctx context.Context) (map[string][]byte, error) {
+func (c *Client) secrets(ctx context.Context, project, config string) (map[string][]byte, error) {
 	if err := c.refreshAuthIfNeeded(ctx); err != nil {
 		return nil, err
 	}
 	request := dclient.SecretsRequest{
-		Project:         c.project,
-		Config:          c.config,
+		Project:         project,
+		Config:          config,
 		NameTransformer: c.nameTransformer,
 		Format:          c.format,
 	}

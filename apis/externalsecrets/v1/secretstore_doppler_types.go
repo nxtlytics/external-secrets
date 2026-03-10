@@ -59,16 +59,21 @@ type DopplerOIDCAuth struct {
 }
 
 // DopplerProvider configures a store to sync secrets using the Doppler provider.
-// Project and Config are required if not using a Service Token.
+// Project and Config can be specified at the store level or per ExternalSecret.
+// When using OIDC or Personal Tokens, project/config can be specified per ExternalSecret
+// to access multiple projects/configs with a single store.
+// Service Tokens are scoped to a single config and don't require project/config.
 type DopplerProvider struct {
 	// Auth configures how the Operator authenticates with the Doppler API
 	Auth *DopplerAuth `json:"auth"`
 
-	// Doppler project (required if not using a Service Token)
+	// Doppler project. Can be overridden per ExternalSecret via remoteRef.project.
+	// Required if not using a Service Token and not specified per ExternalSecret.
 	// +optional
 	Project string `json:"project,omitempty"`
 
-	// Doppler config (required if not using a Service Token)
+	// Doppler config. Can be overridden per ExternalSecret via remoteRef.config.
+	// Required if not using a Service Token and not specified per ExternalSecret.
 	// +optional
 	Config string `json:"config,omitempty"`
 

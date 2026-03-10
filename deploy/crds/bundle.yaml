@@ -87,6 +87,11 @@ spec:
                               RemoteRef points to the remote secret and defines
                               which secret (version/property/..) to fetch.
                             properties:
+                              config:
+                                description: |-
+                                  Doppler config override. If specified, overrides the config set in the SecretStore.
+                                  Only used by the Doppler provider.
+                                type: string
                               conversionStrategy:
                                 default: Default
                                 description: Used to define a conversion Strategy
@@ -112,6 +117,11 @@ spec:
                                 enum:
                                   - None
                                   - Fetch
+                                type: string
+                              project:
+                                description: |-
+                                  Doppler project override. If specified, overrides the project set in the SecretStore.
+                                  Only used by the Doppler provider.
                                 type: string
                               property:
                                 description: Used to select a specific property of the Provider value (if a map), if supported
@@ -214,6 +224,11 @@ spec:
                               Used to extract multiple key/value pairs from one secret
                               Note: Extract does not support sourceRef.Generator or sourceRef.GeneratorRef.
                             properties:
+                              config:
+                                description: |-
+                                  Doppler config override. If specified, overrides the config set in the SecretStore.
+                                  Only used by the Doppler provider.
+                                type: string
                               conversionStrategy:
                                 default: Default
                                 description: Used to define a conversion Strategy
@@ -240,6 +255,11 @@ spec:
                                   - None
                                   - Fetch
                                 type: string
+                              project:
+                                description: |-
+                                  Doppler project override. If specified, overrides the project set in the SecretStore.
+                                  Only used by the Doppler provider.
+                                type: string
                               property:
                                 description: Used to select a specific property of the Provider value (if a map), if supported
                                 type: string
@@ -254,6 +274,11 @@ spec:
                               Used to find secrets based on tags or regular expressions
                               Note: Find does not support sourceRef.Generator or sourceRef.GeneratorRef.
                             properties:
+                              config:
+                                description: |-
+                                  Doppler config override. If specified, overrides the config set in the SecretStore.
+                                  Only used by the Doppler provider.
+                                type: string
                               conversionStrategy:
                                 default: Default
                                 description: Used to define a conversion Strategy
@@ -279,6 +304,11 @@ spec:
                                 type: object
                               path:
                                 description: A root path to start the find operations.
+                                type: string
+                              project:
+                                description: |-
+                                  Doppler project override. If specified, overrides the project set in the SecretStore.
+                                  Only used by the Doppler provider.
                                 type: string
                               tags:
                                 additionalProperties:
@@ -891,6 +921,11 @@ spec:
                               RemoteRef points to the remote secret and defines
                               which secret (version/property/..) to fetch.
                             properties:
+                              config:
+                                description: |-
+                                  Doppler config override. If specified, overrides the config set in the SecretStore.
+                                  Only used by the Doppler provider.
+                                type: string
                               conversionStrategy:
                                 default: Default
                                 description: Used to define a conversion Strategy
@@ -916,6 +951,11 @@ spec:
                                 enum:
                                   - None
                                   - Fetch
+                                type: string
+                              project:
+                                description: |-
+                                  Doppler project override. If specified, overrides the project set in the SecretStore.
+                                  Only used by the Doppler provider.
                                 type: string
                               property:
                                 description: Used to select a specific property of the Provider value (if a map), if supported
@@ -1014,6 +1054,11 @@ spec:
                               Used to extract multiple key/value pairs from one secret
                               Note: Extract does not support sourceRef.Generator or sourceRef.GeneratorRef.
                             properties:
+                              config:
+                                description: |-
+                                  Doppler config override. If specified, overrides the config set in the SecretStore.
+                                  Only used by the Doppler provider.
+                                type: string
                               conversionStrategy:
                                 default: Default
                                 description: Used to define a conversion Strategy
@@ -1040,6 +1085,11 @@ spec:
                                   - None
                                   - Fetch
                                 type: string
+                              project:
+                                description: |-
+                                  Doppler project override. If specified, overrides the project set in the SecretStore.
+                                  Only used by the Doppler provider.
+                                type: string
                               property:
                                 description: Used to select a specific property of the Provider value (if a map), if supported
                                 type: string
@@ -1054,6 +1104,11 @@ spec:
                               Used to find secrets based on tags or regular expressions
                               Note: Find does not support sourceRef.Generator or sourceRef.GeneratorRef.
                             properties:
+                              config:
+                                description: |-
+                                  Doppler config override. If specified, overrides the config set in the SecretStore.
+                                  Only used by the Doppler provider.
+                                type: string
                               conversionStrategy:
                                 default: Default
                                 description: Used to define a conversion Strategy
@@ -1079,6 +1134,11 @@ spec:
                                 type: object
                               path:
                                 description: A root path to start the find operations.
+                                type: string
+                              project:
+                                description: |-
+                                  Doppler project override. If specified, overrides the project set in the SecretStore.
+                                  Only used by the Doppler provider.
                                 type: string
                               tags:
                                 additionalProperties:
@@ -3751,7 +3811,9 @@ spec:
                             - message: Exactly one of 'secretRef' or 'oidcConfig' must be specified
                               rule: (has(self.secretRef) && !has(self.oidcConfig)) || (!has(self.secretRef) && has(self.oidcConfig))
                         config:
-                          description: Doppler config (required if not using a Service Token)
+                          description: |-
+                            Doppler config. Can be overridden per ExternalSecret via remoteRef.config.
+                            Required if not using a Service Token and not specified per ExternalSecret.
                           type: string
                         format:
                           description: Format enables the downloading of secrets as a file (string)
@@ -3773,7 +3835,9 @@ spec:
                             - lower-kebab
                           type: string
                         project:
-                          description: Doppler project (required if not using a Service Token)
+                          description: |-
+                            Doppler project. Can be overridden per ExternalSecret via remoteRef.project.
+                            Required if not using a Service Token and not specified per ExternalSecret.
                           type: string
                       required:
                         - auth
@@ -12104,6 +12168,11 @@ spec:
                           RemoteRef points to the remote secret and defines
                           which secret (version/property/..) to fetch.
                         properties:
+                          config:
+                            description: |-
+                              Doppler config override. If specified, overrides the config set in the SecretStore.
+                              Only used by the Doppler provider.
+                            type: string
                           conversionStrategy:
                             default: Default
                             description: Used to define a conversion Strategy
@@ -12129,6 +12198,11 @@ spec:
                             enum:
                               - None
                               - Fetch
+                            type: string
+                          project:
+                            description: |-
+                              Doppler project override. If specified, overrides the project set in the SecretStore.
+                              Only used by the Doppler provider.
                             type: string
                           property:
                             description: Used to select a specific property of the Provider value (if a map), if supported
@@ -12231,6 +12305,11 @@ spec:
                           Used to extract multiple key/value pairs from one secret
                           Note: Extract does not support sourceRef.Generator or sourceRef.GeneratorRef.
                         properties:
+                          config:
+                            description: |-
+                              Doppler config override. If specified, overrides the config set in the SecretStore.
+                              Only used by the Doppler provider.
+                            type: string
                           conversionStrategy:
                             default: Default
                             description: Used to define a conversion Strategy
@@ -12257,6 +12336,11 @@ spec:
                               - None
                               - Fetch
                             type: string
+                          project:
+                            description: |-
+                              Doppler project override. If specified, overrides the project set in the SecretStore.
+                              Only used by the Doppler provider.
+                            type: string
                           property:
                             description: Used to select a specific property of the Provider value (if a map), if supported
                             type: string
@@ -12271,6 +12355,11 @@ spec:
                           Used to find secrets based on tags or regular expressions
                           Note: Find does not support sourceRef.Generator or sourceRef.GeneratorRef.
                         properties:
+                          config:
+                            description: |-
+                              Doppler config override. If specified, overrides the config set in the SecretStore.
+                              Only used by the Doppler provider.
+                            type: string
                           conversionStrategy:
                             default: Default
                             description: Used to define a conversion Strategy
@@ -12296,6 +12385,11 @@ spec:
                             type: object
                           path:
                             description: A root path to start the find operations.
+                            type: string
+                          project:
+                            description: |-
+                              Doppler project override. If specified, overrides the project set in the SecretStore.
+                              Only used by the Doppler provider.
                             type: string
                           tags:
                             additionalProperties:
@@ -12793,6 +12887,11 @@ spec:
                           RemoteRef points to the remote secret and defines
                           which secret (version/property/..) to fetch.
                         properties:
+                          config:
+                            description: |-
+                              Doppler config override. If specified, overrides the config set in the SecretStore.
+                              Only used by the Doppler provider.
+                            type: string
                           conversionStrategy:
                             default: Default
                             description: Used to define a conversion Strategy
@@ -12818,6 +12917,11 @@ spec:
                             enum:
                               - None
                               - Fetch
+                            type: string
+                          project:
+                            description: |-
+                              Doppler project override. If specified, overrides the project set in the SecretStore.
+                              Only used by the Doppler provider.
                             type: string
                           property:
                             description: Used to select a specific property of the Provider value (if a map), if supported
@@ -12916,6 +13020,11 @@ spec:
                           Used to extract multiple key/value pairs from one secret
                           Note: Extract does not support sourceRef.Generator or sourceRef.GeneratorRef.
                         properties:
+                          config:
+                            description: |-
+                              Doppler config override. If specified, overrides the config set in the SecretStore.
+                              Only used by the Doppler provider.
+                            type: string
                           conversionStrategy:
                             default: Default
                             description: Used to define a conversion Strategy
@@ -12942,6 +13051,11 @@ spec:
                               - None
                               - Fetch
                             type: string
+                          project:
+                            description: |-
+                              Doppler project override. If specified, overrides the project set in the SecretStore.
+                              Only used by the Doppler provider.
+                            type: string
                           property:
                             description: Used to select a specific property of the Provider value (if a map), if supported
                             type: string
@@ -12956,6 +13070,11 @@ spec:
                           Used to find secrets based on tags or regular expressions
                           Note: Find does not support sourceRef.Generator or sourceRef.GeneratorRef.
                         properties:
+                          config:
+                            description: |-
+                              Doppler config override. If specified, overrides the config set in the SecretStore.
+                              Only used by the Doppler provider.
+                            type: string
                           conversionStrategy:
                             default: Default
                             description: Used to define a conversion Strategy
@@ -12981,6 +13100,11 @@ spec:
                             type: object
                           path:
                             description: A root path to start the find operations.
+                            type: string
+                          project:
+                            description: |-
+                              Doppler project override. If specified, overrides the project set in the SecretStore.
+                              Only used by the Doppler provider.
                             type: string
                           tags:
                             additionalProperties:
@@ -15506,7 +15630,9 @@ spec:
                             - message: Exactly one of 'secretRef' or 'oidcConfig' must be specified
                               rule: (has(self.secretRef) && !has(self.oidcConfig)) || (!has(self.secretRef) && has(self.oidcConfig))
                         config:
-                          description: Doppler config (required if not using a Service Token)
+                          description: |-
+                            Doppler config. Can be overridden per ExternalSecret via remoteRef.config.
+                            Required if not using a Service Token and not specified per ExternalSecret.
                           type: string
                         format:
                           description: Format enables the downloading of secrets as a file (string)
@@ -15528,7 +15654,9 @@ spec:
                             - lower-kebab
                           type: string
                         project:
-                          description: Doppler project (required if not using a Service Token)
+                          description: |-
+                            Doppler project. Can be overridden per ExternalSecret via remoteRef.project.
+                            Required if not using a Service Token and not specified per ExternalSecret.
                           type: string
                       required:
                         - auth
